@@ -266,7 +266,6 @@ Select a profile view package that suits your needs, complete the payment, and w
 - Independent customization of label and counter backgrounds.
 - Additional badge themes and styles.
 - More advanced SVG designs.
-- Badge caching and performance optimization.
 - Additional statistics and analytics.
 
 ---
