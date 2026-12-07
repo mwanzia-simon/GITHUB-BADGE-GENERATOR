@@ -463,6 +463,3 @@ Please open an issue before substantial changes or new API behavior.
 
 This project is licensed under the **ISC License**. See [LICENSE](./LICENSE) for details.
 
----
-
-Built as a learning project to explore Node.js, Express, MongoDB, Redis rate limiting, REST APIs, and dynamic SVG generation.
