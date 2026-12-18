@@ -13,7 +13,7 @@ Live API: [https://github-badge-generator-psi.vercel.app](https://github-badge-g
 
 <p>
   <img
-    src="https://github-badge-generator-psi.vercel.app/api/badge/demo-github-user?color=blue&style=gradient"
+    src="https://github-badge-generator-psi.vercel.app/api/badge/octocat?color=blue&style=gradient"
     alt="GitHub Badge Generator profile views"
   />
 </p>
@@ -60,6 +60,7 @@ Live API: [https://github-badge-generator-psi.vercel.app](https://github-badge-g
 Client request
   -> Express server
   -> IP-based Upstash rate limiter
+  -> GitHub username verification
   -> Username route
   -> MongoDB find/update
   -> SVG badge generator
@@ -68,12 +69,13 @@ Client request
 
 1. The client requests `/api/badge/:username`.
 2. Upstash limits requests by client IP address.
-3. MongoDB finds the username record or creates one.
-4. Mongoose atomically increments the `views` field.
-5. The badge service generates an SVG response.
-6. The response is returned with cache prevention headers.
+3. The server verifies the username with the GitHub API.
+4. MongoDB finds the username record or creates one.
+5. Mongoose atomically increments the `views` field.
+6. The badge service generates an SVG response.
+7. The response is returned with cache prevention headers.
 
-The username is used as the record key. It does not currently need to be validated against an actual GitHub account.
+Successful and unsuccessful GitHub username lookups are cached in memory for five minutes to reduce API requests.
 
 ## Tech Stack
 
@@ -203,12 +205,15 @@ https://github-badge-generator-psi.vercel.app/api/badge/mwanzia-simon
 
 Every successful request:
 
-1. Finds or creates the username record.
-2. Atomically increments the view counter.
-3. Generates an SVG badge.
-4. Returns the SVG with `Content-Type: image/svg+xml`.
+1. Verifies that the username exists on GitHub.
+2. Finds or creates the username record.
+3. Atomically increments the view counter.
+4. Generates an SVG badge.
+5. Returns the SVG with `Content-Type: image/svg+xml`.
 
 The badge response uses cache prevention headers so clients can receive an updated count.
+
+Invalid username formats return `400`; usernames not found on GitHub return `404`. If GitHub cannot be reached or is rate-limited, the API returns `503` without incrementing the count.
 
 ### Retrieve profile statistics
 
@@ -233,7 +238,7 @@ http://localhost:5500/api/stats/mwanzia-simon
 }
 ```
 
-This endpoint retrieves the saved view count. It does not increment the counter in the current implementation.
+This endpoint verifies the GitHub username and retrieves the saved view count without incrementing it. A valid GitHub account with no badge views yet returns a count of `0`.
 
 ## Customization
 
@@ -426,10 +431,9 @@ The repository does not currently contain payment processing, package fulfillmen
 
 - Each badge request increments the view count, which is not a verified GitHub view count.
 - Browser reloads, bots, caches, and automated previews can affect the recorded count.
-- GitHub usernames are not validated against GitHub.
+- GitHub username verification depends on GitHub API availability and rate limits.
 - There is no authentication or authorization.
 - There is no admin dashboard.
-- There are currently no automated tests in the package scripts.
 - The public stats endpoint reads data but does not increment it.
 
 ## Future Improvements
@@ -440,10 +444,8 @@ The repository does not currently contain payment processing, package fulfillmen
 - Stats endpoint behavior and increment semantics
 - Authentication for profile management
 - Historical view analytics
-- Automated tests
 - Docker support
 - Pagination or administration for saved profiles
-- Verified GitHub username lookup
 - Payment and fulfillment integration for profile view packages
 
 ## Contributing

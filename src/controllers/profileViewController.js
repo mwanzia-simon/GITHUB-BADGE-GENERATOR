@@ -6,7 +6,10 @@ export const trackProfileViews = async (req, res) => {
 
     const result = await ProfileViews.findOne({ username });
 
-    return res.status(200).json({ success: true, views: result.views });
+    return res.status(200).json({
+      success: true,
+      views: result?.views ?? 0,
+    });
   } catch (error) {
     res
       .status(500)

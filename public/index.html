@@ -446,9 +446,8 @@
               <span class="method">GET</span>
               <h3>/api/badge/:username</h3>
               <p>
-                Generates a customizable SVG badge for a GitHub username. Every
-                request increments the profile view counter and returns the
-                badge as an SVG image.
+                Verifies the GitHub username, then generates a customizable
+                SVG badge and increments its profile view counter.
               </p>
               <code class="endpoint-url">/api/badge/YOUR_GITHUB_USERNAME</code>
             </div>
@@ -457,8 +456,8 @@
               <span class="method">GET</span>
               <h3>/api/stats/:username</h3>
               <p>
-                Retrieves the current profile view statistics in JSON format.
-                This endpoint also increments the counter on each request.
+                Verifies the GitHub username and retrieves its profile view
+                statistics in JSON format without incrementing the counter.
               </p>
               <code class="endpoint-url">/api/stats/YOUR_GITHUB_USERNAME</code>
             </div>
@@ -648,7 +647,7 @@
 
       // Display a live example badge
       document.getElementById("badgePreview").src =
-        `${baseUrl}/api/badge/demo-user?label=VISITORS&color=green&style=flat`;
+        `${baseUrl}/api/badge/octocat?label=VISITORS&color=green&style=flat`;
 
       // Copy code examples
       async function copyText(button) {
